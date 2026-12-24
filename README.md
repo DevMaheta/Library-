@@ -174,3 +174,25 @@ GitHub: https://github.com/DevMaheta
 ---
 
 *This project was developed as a practical learning and portfolio project focused on applying Machine Learning to real-world retail business problems.*
+---
+
+## Application Screenshots
+
+### 1. Dashboard Overview
+![Dashboard Overview](screenshots/dashboard_overview.png)
+
+### 2. Data Upload and Processing
+![Data Upload](screenshots/data_upload.png)
+
+### 3. Customer Segmentation
+![Customer Segmentation](screenshots/customer_segmentation.png)
+
+### 4. Customer Churn Prediction
+![Churn Prediction](screenshots/churn_prediction.png)
+
+### 5. Sales Revenue Forecasting
+![Sales Forecasting](screenshots/sales_forecasting.png)
+
+### 6. Product Recommendation
+![Product Recommendation](screenshots/product_recommendation.png)
+
