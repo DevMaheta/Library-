@@ -1,0 +1,25 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Editor settings
+.vscode/
+
+# Raw and generated data
+data/raw/
+data/processed/
+
+# Large recommendation model
+models/item_recommendation_model.pk1
+
+# Temporary files
+*.log
+.ipynb_checkpoints/
