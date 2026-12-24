@@ -585,6 +585,7 @@ except Exception as e:
     st.warning(f"Unable to load default RFM data: {e}")
 
 
+
 # ============================================================
 # PAGE 1 - DASHBOARD OVERVIEW
 # ============================================================
@@ -601,7 +602,23 @@ if page == "Dashboard Overview":
         unsafe_allow_html=True
     )
 
+    # DATASET STATUS MESSAGE
+
     st.divider()
+
+    if uploaded_file is None:
+
+        st.info(
+            "📂 Please upload your CSV or Excel dataset using "
+            "the sidebar to process your data and explore "
+            "the dashboard insights."
+        )
+
+    else:
+
+        st.success(
+            f"📁 Uploaded Dataset: {uploaded_file.name}"
+        )
 
     st.header("Business Overview")
 
@@ -615,18 +632,22 @@ if page == "Dashboard Overview":
     )
 
     if rfm_df is not None and "Segment" in rfm_df.columns:
+
         col2.metric(
             "Customer Segments",
             rfm_df["Segment"].nunique()
         )
+
     else:
+
         col2.metric("Customer Segments", "Not Available")
 
     col3.metric("ML Modules", "4")
 
     col4.metric(
         "Dataset",
-        "Uploaded" if uploaded_file else "Online Retail II"
+        uploaded_file.name if uploaded_file is not None
+        else "Not Uploaded"
     )
 
     st.divider()
@@ -698,8 +719,6 @@ if page == "Dashboard Overview":
         "Use the Navigation menu in the sidebar to explore "
         "each module separately."
     )
-
-
 # ============================================================
 # PAGE 2 - DATA UPLOAD
 # ============================================================
