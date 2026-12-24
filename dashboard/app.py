@@ -6,13 +6,6 @@ import pandas as pd
 import io
 import numpy as np
 import sys
-try:
-    from recommendation_service import recommend_products
-    RECOMMENDATION_AVAILABLE=True
-except (ImportError,FileNotFoundError,OSError):
-    recommend_products=None
-    RECOMMENDATION_AVAILABLE=False
-
 # ============================================================
 # PROJECT PATH
 # ============================================================
@@ -22,7 +15,18 @@ PROJECT_DIR = Path(__file__).resolve().parent.parent
 if str(PROJECT_DIR) not in sys.path:
     sys.path.insert(0, str(PROJECT_DIR))
 
-from recommendation_service import recommend_products
+###OPTIONAL PROJECT RECOMMENDATION MODEL
+
+try:
+    from recommendation_service import recommend_products
+    RECOMMENDATION_AVAILABLE=True
+except (ImportError,FileNotFoundError,OSError):
+    recommend_products=None
+    RECOMMENDATION_AVAILABLE=False
+
+
+
+# from recommendation_service import recommend_products
 # ============================================================
 # SMART CUSTOMER INTELLIGENCE SYSTEM
 # Main Dashboard
