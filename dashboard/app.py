@@ -6,7 +6,12 @@ import pandas as pd
 import io
 import numpy as np
 import sys
-from recommendation_service import recommend_products
+try:
+    from recommendation_service import recommend_products
+    RECOMMENDATION_AVAILABLE=True
+except (ImportError,FileNotFoundError,OSError):
+    recommend_products=None
+    RECOMMENDATION_AVAILABLE=FALSE
 
 # ============================================================
 # PROJECT PATH
@@ -1497,6 +1502,7 @@ elif page == "Sales Forecasting":
             st.error(
                 f"Unable to generate sales forecast: {e}"
             )
+
 # ============================================================
 # PAGE 6 - PRODUCT RECOMMENDATION
 # ============================================================
@@ -1519,119 +1525,128 @@ elif page == "Product Recommendation":
 
     st.header("Personalized Product Recommendations")
 
-    st.write(
-        "Enter a Customer ID to discover products "
-        "recommended based on their previous purchases."
-    )
+    if not RECOMMENDATION_AVAILABLE:
 
-    col1, col2 = st.columns([2, 1])
-
-    with col1:
-        customer_id_input = st.text_input(
-            "Customer ID",
-            placeholder="Example: 12347"
+        st.warning(
+            "The Product Recommendation model is not available "
+            "in this deployment."
         )
 
-    with col2:
-        top_n = st.selectbox(
-            "Number of recommendations",
-            [5, 10, 15, 20],
-            index=1
+        st.info(
+            "Customer segmentation, churn prediction and sales "
+            "forecasting remain available. The recommendation "
+            "model requires a separate model file."
         )
 
-    if st.button(
-        "Get Recommendations",
-        type="primary",
-        use_container_width=True
-    ):
+    else:
 
-        if not customer_id_input.strip():
+        st.write(
+            "Enter a Customer ID to discover products "
+            "recommended based on their previous purchases."
+        )
 
-            st.warning("Please enter a Customer ID.")
+        col1, col2 = st.columns([2, 1])
 
-        else:
+        with col1:
+            customer_id_input = st.text_input(
+                "Customer ID",
+                placeholder="Example: 12347"
+            )
 
-            try:
+        with col2:
+            top_n = st.selectbox(
+                "Number of recommendations",
+                [5, 10, 15, 20],
+                index=1
+            )
 
-                # Convert Customer ID
-                customer_id = float(
-                    customer_id_input.strip()
-                )
+        if st.button(
+            "Get Recommendations",
+            type="primary",
+            use_container_width=True
+        ):
 
-                if not customer_id.is_integer():
-                    raise ValueError(
-                        "Customer ID must be a whole number."
+            if not customer_id_input.strip():
+
+                st.warning("Please enter a Customer ID.")
+
+            else:
+
+                try:
+
+                    customer_id = float(
+                        customer_id_input.strip()
                     )
 
-                customer_id = int(customer_id)
-
-                # Generate recommendations
-                recommendations = recommend_products(
-                    customer_id,
-                    top_n=top_n
-                )
-
-                if recommendations is None or recommendations.empty:
-
-                    st.warning(
-                        "No recommendations available for this "
-                        "Customer ID. Check whether the customer "
-                        "exists in the model's training data."
-                    )
-
-                else:
-
-                    st.success(
-                        "Product recommendations generated successfully!"
-                    )
-
-                    st.subheader(
-                        f"Top {len(recommendations)} Recommended Products"
-                    )
-
-                    # Convert index into a regular column
-                    result_df = recommendations.reset_index()
-
-                    # Format recommendation score
-                    if "Recommendation_Score" in result_df.columns:
-
-                        result_df["Recommendation_Score"] = (
-                            result_df["Recommendation_Score"].round(4)
+                    if not customer_id.is_integer():
+                        raise ValueError(
+                            "Customer ID must be a whole number."
                         )
 
-                    # Display results
-                    st.dataframe(
-                        result_df,
-                        use_container_width=True,
-                        hide_index=True
+                    customer_id = int(customer_id)
+
+                    recommendations = recommend_products(
+                        customer_id,
+                        top_n=top_n
                     )
 
-                    # Download recommendations
-                    csv_data = result_df.to_csv(
-                        index=False
-                    ).encode("utf-8")
+                    if recommendations is None or recommendations.empty:
 
-                    st.download_button(
-                        "Download Recommendations",
-                        data=csv_data,
-                        file_name=f"recommendations_{customer_id}.csv",
-                        mime="text/csv"
+                        st.warning(
+                            "No recommendations available for this "
+                            "Customer ID. Check whether the customer "
+                            "exists in the model's training data."
+                        )
+
+                    else:
+
+                        st.success(
+                            "Product recommendations generated successfully!"
+                        )
+
+                        st.subheader(
+                            f"Top {len(recommendations)} Recommended Products"
+                        )
+
+                        result_df = recommendations.reset_index()
+
+                        if "Recommendation_Score" in result_df.columns:
+
+                            result_df["Recommendation_Score"] = (
+                                result_df["Recommendation_Score"].round(4)
+                            )
+
+                        st.dataframe(
+                            result_df,
+                            use_container_width=True,
+                            hide_index=True
+                        )
+
+                        csv_data = result_df.to_csv(
+                            index=False
+                        ).encode("utf-8")
+
+                        st.download_button(
+                            "Download Recommendations",
+                            data=csv_data,
+                            file_name=f"recommendations_{customer_id}.csv",
+                            mime="text/csv"
+                        )
+
+                except ValueError as e:
+
+                    st.error(str(e))
+
+                except Exception as e:
+
+                    st.error(
+                        f"Unable to generate recommendations: {e}"
                     )
 
-            except ValueError as e:
+        st.divider()
 
-                st.error(str(e))
-
-            except Exception as e:
-
-                st.error(
-                    f"Unable to generate recommendations: {e}"
-                )
-
-    st.divider()
-
-    st.info(
-        "This system uses item-based collaborative filtering. "
-        "It identifies products similar to those purchased "
-        "by a customer and excludes products they have already purchased."
-    )
+        st.info(
+            "This system uses item-based collaborative filtering. "
+            "It identifies products similar to those purchased "
+            "by a customer and excludes products they have already purchased."
+        )
