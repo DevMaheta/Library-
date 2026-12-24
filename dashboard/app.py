@@ -11,7 +11,7 @@ try:
     RECOMMENDATION_AVAILABLE=True
 except (ImportError,FileNotFoundError,OSError):
     recommend_products=None
-    RECOMMENDATION_AVAILABLE=FALSE
+    RECOMMENDATION_AVAILABLE=False
 
 # ============================================================
 # PROJECT PATH
